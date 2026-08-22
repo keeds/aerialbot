@@ -584,6 +584,7 @@ class MapTile:
                 y=self.y,
                 zoom=self.zoom
             )
+            # LOGGER.debug(f"Downloading {self} from {url}...")
             r = requests.get(url, headers={'User-Agent': USER_AGENT})
         except requests.exceptions.ConnectionError:
             self.status = MapTileStatus.ERROR
@@ -1070,6 +1071,7 @@ def main():
     parser.add_argument('--direction', dest='direction_cli', type=str, choices=["northward", "eastward", "southward", "westward"], help='view direction (only applicable if the "googlemaps-oblique-random" tile url preset is selected in the config file; overrides the randomization)')
     parser.add_argument('-t', '--text', dest='text_cli', type=str, metavar='TEXT', help='toot text, will override your configuration')
     parser.add_argument('--name', dest='name', metavar='NAME', type=str, help='file name value')
+    parser.add_argument('--folder', dest='folder', metavar='FOLDER', type=str, help='folder name value')
     args = parser.parse_args()
 
     # load configuration either from config.ini or from user-supplied files
@@ -1162,6 +1164,9 @@ def main():
     name = ""
     if args.name:
         name = args.name
+    folder=""
+    if args.folder:
+        folder = args.folder
 
     if 'MASTODON' in config and args.text_cli:
         toot_text = args.text_cli
@@ -1190,6 +1195,9 @@ def main():
     elif tile_url_template == "navermap":
         LOGGER.info("Using Naver Map preset...")
         tile_url_template = "https://map.pstatic.net/nrb/styles/satellite/{naver_map_version}/{zoom}/{x}/{y}.jpg?mt=bg"
+    elif tile_url_template == "arcgis":
+        LOGGER.info("Using ArcGIS preset...")
+        tile_url_template = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{zoom}/{y}/{x}"
 
     if "{google_maps_version}" in tile_url_template:
         LOGGER.info("Determining current Google Maps version and patching tile URL template...")
@@ -1350,6 +1358,7 @@ def main():
         zoom=zoom,
         georect=f"sw{rect.sw.lat},{rect.sw.lon}ne{rect.ne.lat},{rect.ne.lon}",
         name=name,
+        folder=folder,
         config_identifier=config_identifier
     )
     LOGGER.debug(image_path)
