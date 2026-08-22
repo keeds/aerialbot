@@ -1,9 +1,11 @@
 aerialbot-*.jpg
 aerialbot-tiles
+aerialbot-tiles-SAVE
 aerialbot*.log
 config
 config.ini
 test*.ini
+.DS_Store
 
 # venv stuff
 bin
